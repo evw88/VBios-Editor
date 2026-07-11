@@ -1,0 +1,355 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             xmlns:svc="using:colats.Services"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="1400"
+             x:Class="colats.Views.ServicesView"
+             x:DataType="vm:ServicesViewModel">
+
+    <Grid x:Name="ServicesRoot" ColumnDefinitions="*,340" Margin="28,24,28,24">
+        <ScrollViewer Grid.Column="0" Margin="0,0,10,0">
+            <StackPanel Spacing="20" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Services" Classes="pageTitle"/>
+                    <TextBlock Text="Professional hardware workflows for NVIDIA and AMD firmware analysis and recovery."
+                               Classes="pageSubtitle"/>
+                </StackPanel>
+
+                <!-- Vendor Dashboard -->
+                <Grid x:Name="StatsHost">
+                    <UniformGrid Columns="{Binding #StatsHost.Bounds.Width, Converter={StaticResource ColumnsConverter}, ConverterParameter='180,4'}"
+                                 Rows="1">
+                        <Border Classes="card" Margin="4">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="NVIDIA Adapters" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding NvidiaAdapterCount}" FontSize="24" FontWeight="Bold"
+                                           Foreground="{DynamicResource StatusSafeBrush}" />
+                                <TextBlock Text="{Binding NvFlashStatus}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card" Margin="4">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="AMD Adapters" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding AmdAdapterCount}" FontSize="24" FontWeight="Bold"
+                                           Foreground="{DynamicResource StatusWarningBrush}" />
+                                <TextBlock Text="{Binding AmdVbFlashStatus}" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card" Margin="4">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Drivers" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding DriverStatus}" FontSize="24" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="card" Margin="4">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Admin Privileges" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                                <TextBlock Text="Granted" FontSize="24" FontWeight="Bold"
+                                           Foreground="{DynamicResource StatusSafeBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </Grid>
+
+                <!-- 1. Get Backup Service -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="15">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}"
+                                       FontSize="20" Foreground="{DynamicResource SystemAccentColor}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Get Backup" FontSize="20" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SystemAccentColor}" />
+                        </StackPanel>
+                        <TextBlock Text="Detects available GPUs and reads the current vBIOS through NVFlash or AMDVBFlash backend."
+                                   Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+
+                        <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto" Margin="0,10,0,0">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Target GPU:"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding DetectedGpus}" SelectedItem="{Binding SelectedGpu}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:GpuAdapterInfo">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Border Classes="cardElevated" Padding="4,2">
+                                                <TextBlock Text="{Binding Vendor}" FontSize="10"
+                                                           Foreground="{DynamicResource TextMutedBrush}" FontWeight="Bold" />
+                                            </Border>
+                                            <TextBlock Text="{Binding ModelName}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding PciBus, StringFormat='[{0}]'}"
+                                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Backup Path:"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" Margin="0,10,0,0" />
+                            <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                                <TextBox Grid.Column="0" Text="{Binding BackupPath}"
+                                         PlaceholderText="auto-generated on backup" IsReadOnly="True" />
+                                <Button Grid.Column="1" Margin="10,0,0,0" Classes="toolbar"
+                                        Command="{Binding BrowseBackupPathCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="&#xE8B6;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                        <TextBlock Text="Browse..."/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,15,0,0">
+                            <Button Grid.Column="0" Classes="accent" Command="{Binding StartBackupCommand}"
+                                    IsEnabled="{Binding !IsBusy}" Width="150" HorizontalContentAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                    <TextBlock Text="Start Backup"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="15"
+                                        Margin="20,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Status:" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding BackupStatus}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="SHA256:" Foreground="{DynamicResource TextMutedBrush}"
+                                           IsVisible="{Binding BackupResultHash, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                           Margin="20,0,0,0" />
+                                <TextBlock Text="{Binding BackupResultHash}"
+                                           Foreground="{DynamicResource StatusSafeBrush}"
+                                           IsVisible="{Binding BackupResultHash, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Flash vBIOS Service -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="15">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="5">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFontFamily}"
+                                               FontSize="20" Foreground="{DynamicResource StatusErrorBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Flash vBIOS" FontSize="20" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource StatusErrorBrush}" />
+                                </StackPanel>
+                                <TextBlock Text="Flash a selected ROM to an NVIDIA or AMD GPU. High-risk operation with layered safeguards."
+                                           Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#33F44336"
+                                    BorderBrush="{DynamicResource StatusErrorBrush}" BorderThickness="1"
+                                    CornerRadius="4" Padding="10,5">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFontFamily}"
+                                               FontSize="12" Foreground="{DynamicResource StatusErrorBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Admin Required" Foreground="{DynamicResource StatusErrorBrush}" FontWeight="Bold" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto" Margin="0,10,0,0">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Target GPU:"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                                      ItemsSource="{Binding DetectedGpus}" SelectedItem="{Binding SelectedGpu}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="svc:GpuAdapterInfo">
+                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                            <Border Classes="cardElevated" Padding="4,2">
+                                                <TextBlock Text="{Binding Vendor}" FontSize="10"
+                                                           Foreground="{DynamicResource TextMutedBrush}" FontWeight="Bold" />
+                                            </Border>
+                                            <TextBlock Text="{Binding ModelName}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="ROM File:"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" Margin="0,10,0,0" />
+                            <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                                <TextBox Grid.Column="0" Text="{Binding FlashRomPath}"
+                                         PlaceholderText="Select a .rom file to flash" IsReadOnly="True" />
+                                <Button Grid.Column="1" Margin="10,0,0,0" Classes="toolbar"
+                                        Command="{Binding BrowseFlashRomPathCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="&#xE8B6;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                        <TextBlock Text="Browse..."/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Compatibility:"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" Margin="0,10,0,0" />
+                            <Border Grid.Row="2" Grid.Column="1" Classes="cardElevated" Padding="10" Margin="0,10,0,0">
+                                <Grid ColumnDefinitions="*,*">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Target GPU" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                                        <TextBlock Text="{Binding SelectedGpu.ModelName}" />
+                                        <TextBlock Text="{Binding SelectedGpu.BoardId}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Selected ROM" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                                        <TextBlock Text="{Binding FlashRomPath}" TextWrapping="Wrap" MaxWidth="300"
+                                                   Foreground="{DynamicResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="#33FFC107" BorderBrush="{DynamicResource StatusWarningBrush}"
+                                BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,10,0,0">
+                            <StackPanel Spacing="5">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFontFamily}"
+                                               FontSize="14" Foreground="{DynamicResource StatusWarningBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Preflight Checklist" FontWeight="Bold"
+                                               Foreground="{DynamicResource StatusWarningBrush}" />
+                                </StackPanel>
+                                <CheckBox Content="Original Backup Confirmed" />
+                                <CheckBox Content="Power is Stable" />
+                                <CheckBox Content="I understand recovery risks (dual BIOS, integrated GPU)" />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                            <TextBlock Text="Type 'FLASH VBIOS' to unlock:"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBox Text="{Binding FlashConfirmationText}" Width="150" />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="Auto,*" Margin="0,15,0,0">
+                            <Button Grid.Column="0" Background="#F44336" Foreground="White"
+                                    Command="{Binding StartFlashCommand}" Width="150" HorizontalContentAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                    <TextBlock Text="Flash Adapter"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="15"
+                                        Margin="20,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Status:" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock Text="{Binding FlashStatus}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. Open vBIOS to Edit Service -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="15">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="20" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Open vBIOS to Edit" FontSize="20" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextMutedBrush}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Open, inspect, compare, and safely edit supported NVIDIA and AMD vBIOS tables."
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+
+                        <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:CompileBindings="False" Command="{Binding DataContext.NavigateToVbiosEditorCommand, RelativeSource={RelativeSource AncestorType=Window}}" Width="150" HorizontalContentAlignment="Center" Margin="0,0,10,10">
+                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                    <TextBlock Text="Open vBIOS Editor"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="toolbar" Margin="0,0,10,10">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="&#xE7B9;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                    <TextBlock Text="View Planned Features"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="toolbar" x:CompileBindings="False" Margin="0,0,0,10"
+                                    Command="{Binding DataContext.NavigateToVbiosEditorCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                    <TextBlock Text="Open in Read-Only Inspector"/>
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Right Side: Live Console -->
+        <Border Grid.Column="1" Classes="card" Padding="0" Margin="10,0,0,0" Background="{DynamicResource SurfaceDeepSlateBrush}">
+            <Grid RowDefinitions="Auto,*,Auto">
+
+                <!-- Console title bar -->
+                <Border Grid.Row="0" Background="{DynamicResource SurfaceElevatedBrush}"
+                        BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        CornerRadius="8,8,0,0" Padding="15,8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFontFamily}"
+                                       FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Live Console" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding ClearConsoleCommand}"
+                                Background="Transparent" Foreground="{DynamicResource TextMutedBrush}"
+                                FontSize="12" Padding="8,3" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="&#xE894;" FontFamily="{StaticResource IconFontFamily}" FontSize="12"/>
+                                <TextBlock Text="Clear"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Scrollable output -->
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <TextBox Background="Transparent"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             FontFamily="Consolas, Courier New, monospace"
+                             FontSize="13"
+                             IsReadOnly="True"
+                             Text="{Binding ConsoleOutput}"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             BorderThickness="0"
+                             Padding="15,10" />
+                </ScrollViewer>
+
+                <!-- Input row -->
+                <Border Grid.Row="2" Background="{DynamicResource SurfaceGraphiteBrush}"
+                        BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        CornerRadius="0,0,8,8" Padding="10,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Grid.Column="0" Text=">" Foreground="{DynamicResource SystemAccentColor}"
+                                   FontFamily="Consolas, Courier New, monospace" FontSize="14"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Bold" />
+                        <TextBox Grid.Column="1"
+                                 x:Name="ConsoleInputBox"
+                                 Text="{Binding ConsoleInput}"
+                                 Background="Transparent"
+                                 Foreground="{DynamicResource TextPrimaryBrush}"
+                                 FontFamily="Consolas, Courier New, monospace"
+                                 FontSize="13"
+                                 BorderThickness="0"
+                                 AcceptsReturn="False"
+                                 PlaceholderText="Type here and press Enter or Send..." />
+                        <Button Grid.Column="2" Classes="accent" Command="{Binding SendConsoleInputCommand}"
+                                Padding="14,5" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="&#xE718;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                <TextBlock Text="Send"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

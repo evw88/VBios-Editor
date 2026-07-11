@@ -1,0 +1,217 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:colats.ViewModels"
+        xmlns:c="using:Avalonia.Animation"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
+        x:Class="colats.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="vBIOS Editor"
+        MinWidth="900" MinHeight="600"
+        Background="{DynamicResource SurfaceDeepSlateBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Window.Styles>
+        <Style Selector="Button.navItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Margin" Value="6,1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.12"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.navItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1AFFFFFF"/>
+        </Style>
+        <Style Selector="Button.navItem:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2800E5FF"/>
+        </Style>
+        <Style Selector="TextBlock.sectionHeader">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="LetterSpacing" Value="2"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="Margin" Value="16,0,0,4"/>
+        </Style>
+    </Window.Styles>
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+
+            <!-- Navigation Rail -->
+            <Border Grid.Column="0" x:Name="NavBorder"
+                    Background="{DynamicResource SurfaceElevatedBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="0,0,1,0"
+                    Width="220">
+
+                <Grid RowDefinitions="Auto,*,Auto" HorizontalAlignment="Stretch">
+
+                    <!-- Logo / App Name -->
+                    <Border Grid.Row="0" Padding="0,16,0,8" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="56,*">
+                            <TextBlock Grid.Column="0" Text="&#xE909;"
+                                       FontFamily="{StaticResource IconFontFamily}"
+                                       FontSize="20"
+                                       Foreground="{DynamicResource SystemAccentColor}"
+                                       TextAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="vBIOS Editor" FontSize="15" FontWeight="Bold"
+                                           Foreground="{DynamicResource SystemAccentColor}"
+                                           LetterSpacing="3"/>
+                                <TextBlock Text="Powered by Raid Argoub" FontSize="10"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           LetterSpacing="1"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Nav items -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="2" Margin="0,10,0,10">
+
+                            <!-- Dashboard -->
+                            <Button Classes="navItem" Command="{Binding NavigateToDashboardCommand}" ToolTip.Tip="Dashboard">
+                                <Grid ColumnDefinitions="3,53,*">
+                                    <Border Grid.Column="0" Classes="activeIndicator" IsVisible="{Binding IsDashboardActive}"/>
+                                    <TextBlock Grid.Column="1" Text="&#xE80F;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="Dashboard" VerticalAlignment="Center" FontSize="13"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- PC Config -->
+                            <Button Classes="navItem" Command="{Binding NavigateToConfigurationCommand}" ToolTip.Tip="PC Config">
+                                <Grid ColumnDefinitions="3,53,*">
+                                    <Border Grid.Column="0" Classes="activeIndicator" IsVisible="{Binding IsConfigurationActive}"/>
+                                    <TextBlock Grid.Column="1" Text="&#xE7F4;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="PC Config" VerticalAlignment="Center" FontSize="13"/>
+                                </Grid>
+                            </Button>
+
+                            <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="12,6"/>
+                            <TextBlock Text="OPERATIONS" Classes="sectionHeader"/>
+
+                            <!-- Services -->
+                            <Button Classes="navItem" Command="{Binding NavigateToServicesCommand}" ToolTip.Tip="Services">
+                                <Grid ColumnDefinitions="3,53,*">
+                                    <Border Grid.Column="0" Classes="activeIndicator" IsVisible="{Binding IsServicesActive}"/>
+                                    <TextBlock Grid.Column="1" Text="&#xE943;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="Services" VerticalAlignment="Center" FontSize="13"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- Analyze -->
+                            <Button Classes="navItem" Command="{Binding NavigateToAnalyzeCommand}" ToolTip.Tip="Analyze ROM">
+                                <Grid ColumnDefinitions="3,53,*">
+                                    <Border Grid.Column="0" Classes="activeIndicator" IsVisible="{Binding IsAnalyzeActive}"/>
+                                    <TextBlock Grid.Column="1" Text="&#xE721;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="Analyze ROM" VerticalAlignment="Center" FontSize="13"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- Compare -->
+                            <Button Classes="navItem" Command="{Binding NavigateToCompareCommand}" ToolTip.Tip="Compare ROMs">
+                                <Grid ColumnDefinitions="3,53,*">
+                                    <Border Grid.Column="0" Classes="activeIndicator" IsVisible="{Binding IsCompareActive}"/>
+                                    <TextBlock Grid.Column="1" Text="&#xE8B3;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="Compare ROMs" VerticalAlignment="Center" FontSize="13"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- vBIOS Editor -->
+                            <Button Classes="navItem" Command="{Binding NavigateToVbiosEditorCommand}" ToolTip.Tip="vBIOS Editor">
+                                <Grid ColumnDefinitions="3,53,*">
+                                    <Border Grid.Column="0" Classes="activeIndicator" IsVisible="{Binding IsVbiosEditorActive}"/>
+                                    <TextBlock Grid.Column="1" Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="vBIOS Editor" VerticalAlignment="Center" FontSize="13"/>
+                                </Grid>
+                            </Button>
+
+                            <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="12,6"/>
+                            <TextBlock Text="SYSTEM" Classes="sectionHeader"/>
+
+                            <!-- Logs -->
+                            <Button Classes="navItem" Command="{Binding NavigateToLogsCommand}" ToolTip.Tip="Operation Logs">
+                                <Grid ColumnDefinitions="3,53,*">
+                                    <Border Grid.Column="0" Classes="activeIndicator" IsVisible="{Binding IsLogsActive}"/>
+                                    <TextBlock Grid.Column="1" Text="&#xE81C;" FontFamily="{StaticResource IconFontFamily}" FontSize="16" TextAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" Text="Operation Logs" VerticalAlignment="Center" FontSize="13"/>
+                                </Grid>
+                            </Button>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Admin badge -->
+                    <Border Grid.Row="2" Padding="0,10" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0">
+                        <Grid ColumnDefinitions="3,53,*">
+                            <TextBlock Grid.Column="1" Text="&#xE72E;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" TextAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource StatusSafeBrush}"/>
+                            <TextBlock Grid.Column="2" Text="Administrator" FontSize="11"
+                                       Foreground="{DynamicResource StatusSafeBrush}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                </Grid>
+            </Border>
+
+            <!-- Main Content Area -->
+            <ContentControl Grid.Column="1"
+                            Content="{Binding CurrentView}"
+                            Margin="0"/>
+
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="1"
+                Background="#141720"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="16,5">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+                <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{DynamicResource StatusSafeBrush}"
+                         VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock Grid.Column="1" Text="{Binding BackendStatus}"
+                           Foreground="{DynamicResource StatusSafeBrush}"
+                           FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"
+                           Margin="0,0,20,0"/>
+
+                <TextBlock Grid.Column="2" Text="{Binding LastActionLog}"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           FontSize="12" VerticalAlignment="Center"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock Grid.Column="3" Text="Powered by Raid Argoub"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           FontSize="11" VerticalAlignment="Center"
+                           Margin="0,0,16,0"/>
+
+                <TextBlock Grid.Column="4" Text="{Binding SelectedGpuStatus}"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="12" VerticalAlignment="Center"
+                           Margin="0,0,16,0"/>
+
+                <TextBlock Grid.Column="5" Text="{Binding LogStatus}"
+                           Foreground="{DynamicResource SystemAccentColor}"
+                           FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

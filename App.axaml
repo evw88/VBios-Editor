@@ -1,0 +1,179 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:System"
+             xmlns:c="using:Avalonia.Animation"
+             xmlns:conv="using:colats.Converters"
+             x:Class="colats.App"
+             xmlns:local="using:colats"
+             RequestedThemeVariant="Dark">
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <conv:WidthToColumnsConverter x:Key="ColumnsConverter"/>
+
+        <!-- Page transitions -->
+        <c:CrossFade x:Key="PageCrossFade" Duration="0:0:0.25"/>
+
+        <!-- Fluent Theme Overrides and Custom Colors -->
+        <Color x:Key="SystemAccentColor">#00E5FF</Color>
+        <Color x:Key="SystemAccentColorDark1">#00B8D4</Color>
+        <Color x:Key="SystemAccentColorLight1">#18FFFF</Color>
+        
+        <!-- Palette -->
+        <SolidColorBrush x:Key="SurfaceDeepSlateBrush" Color="#0F1115" />
+        <SolidColorBrush x:Key="SurfaceGraphiteBrush" Color="#1C1F26" />
+        <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#2A2E39" />
+        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#263040" />
+        <SolidColorBrush x:Key="BorderSubtleBrush" Color="#3E4452" />
+        <SolidColorBrush x:Key="BorderFocusedBrush" Color="#00E5FF" />
+        
+        <SolidColorBrush x:Key="TextMutedBrush" Color="#A0AABF" />
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E5E9F0" />
+
+        <!-- Status Colors -->
+        <SolidColorBrush x:Key="StatusSafeBrush" Color="#4CAF50" />
+        <SolidColorBrush x:Key="StatusWarningBrush" Color="#FFC107" />
+        <SolidColorBrush x:Key="StatusErrorBrush" Color="#F44336" />
+        <SolidColorBrush x:Key="StatusLockedBrush" Color="#607D8B" />
+
+        <!-- Icon -->
+        <SolidColorBrush x:Key="IconDefaultBrush" Color="#90A4AE" />
+        <SolidColorBrush x:Key="IconAccentBrush" Color="#00E5FF" />
+
+        <!-- Standard sizes -->
+        <sys:Double x:Key="SpacingCard">24</sys:Double>
+        <sys:Double x:Key="SpacingSection">16</sys:Double>
+        <sys:Double x:Key="SpacingItem">10</sys:Double>
+
+        <!-- Icon font family -->
+        <FontFamily x:Key="IconFontFamily">Segoe Fluent Icons, Segoe MDL2 Assets, Symbol</FontFamily>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme DensityStyle="Compact" />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+
+        <!-- Card style with transitions -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource SurfaceGraphiteBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.card:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderFocusedBrush}"/>
+            <Setter Property="RenderTransform" Value="scale(1.005)"/>
+        </Style>
+
+        <!-- Card elevator -->
+        <Style Selector="Border.cardElevated">
+            <Setter Property="Background" Value="{DynamicResource SurfaceElevatedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- Page header -->
+        <Style Selector="TextBlock.pageTitle">
+            <Setter Property="FontSize" Value="30"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.pageSubtitle">
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+
+        <!-- Icon text block style -->
+        <Style Selector="TextBlock.icon">
+            <Setter Property="FontFamily" Value="{StaticResource IconFontFamily}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Accent button -->
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColor}"/>
+            <Setter Property="Foreground" Value="#0F1115"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.15"/>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15"/>
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#33E5FF"/>
+        </Style>
+
+        <!-- Toolbar button -->
+        <Style Selector="Button.toolbar">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.toolbar:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1AFFFFFF"/>
+        </Style>
+
+        <!-- Error banner -->
+        <Style Selector="Border.errorBanner">
+            <Setter Property="Background" Value="#33F44336"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource StatusErrorBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- Loading banner -->
+        <Style Selector="Border.loadingBanner">
+            <Setter Property="Background" Value="#1A00E5FF"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12"/>
+        </Style>
+
+        <!-- Nav button active indicator -->
+        <Style Selector="Border.activeIndicator">
+            <Setter Property="Width" Value="3"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="CornerRadius" Value="0,3,3,0"/>
+            <Setter Property="Background" Value="{DynamicResource SystemAccentColor}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,228 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+             x:Class="colats.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="24" Margin="28,24,28,24" MaxWidth="1400">
+
+            <!-- Page header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Dashboard" Classes="pageTitle"/>
+                <TextBlock Text="System readiness, GPU inventory, and quick access to all operations." Classes="pageSubtitle"/>
+            </StackPanel>
+
+            <!-- Error Banner -->
+            <Border IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Classes="errorBanner">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFontFamily}"
+                               Foreground="{DynamicResource StatusErrorBrush}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource StatusErrorBrush}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Stat cards row -->
+            <Grid x:Name="StatsHost">
+                <UniformGrid Columns="{Binding #StatsHost.Bounds.Width, Converter={StaticResource ColumnsConverter}, ConverterParameter='240,4'}"
+                             Rows="1">
+                    <!-- NVIDIA GPUs -->
+                    <Border Classes="card" Margin="4">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource StatusSafeBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="NVIDIA GPUs" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextMutedBrush}" LetterSpacing="1"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding NvidiaCount}" FontSize="40" FontWeight="Bold"
+                                       Foreground="{DynamicResource StatusSafeBrush}"/>
+                            <TextBlock Text="NVFlash capable" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- AMD GPUs -->
+                    <Border Classes="card" Margin="4">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="8" Height="8" Fill="{DynamicResource StatusWarningBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="AMD GPUs" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextMutedBrush}" LetterSpacing="1"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding AmdCount}" FontSize="40" FontWeight="Bold"
+                                       Foreground="{DynamicResource StatusWarningBrush}"/>
+                            <TextBlock Text="AMDVBFlash capable" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- OS -->
+                    <Border Classes="card" Margin="4">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="&#xE7F8;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="14" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Operating System" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextMutedBrush}" LetterSpacing="1"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding OsVersion}" FontSize="16" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding ComputerName}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Admin + Backend -->
+                    <Border Classes="card" Margin="4">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="14" Foreground="{DynamicResource StatusSafeBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Privileges" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextMutedBrush}" LetterSpacing="1"/>
+                            </StackPanel>
+                            <TextBlock Text="Administrator" FontSize="20" FontWeight="Bold"
+                                       Foreground="{DynamicResource StatusSafeBrush}"/>
+                            <TextBlock Text="Elevation granted" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </Grid>
+
+            <!-- Two-column detail section -->
+            <Grid ColumnDefinitions="*,*" Margin="0">
+                <!-- System Summary -->
+                <Border Classes="card" Margin="0,0,10,0">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="System Summary" Classes="sectionTitle"/>
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+                        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Hostname"
+                                       Foreground="{DynamicResource TextMutedBrush}" FontSize="13"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ComputerName}"
+                                       FontSize="13" FontWeight="SemiBold"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="OS" Margin="0,10,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" FontSize="13"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OsVersion}"
+                                       Margin="0,10,0,0" FontSize="13" TextWrapping="Wrap"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="NVIDIA GPUs" Margin="0,10,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" FontSize="13"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding NvidiaCount}"
+                                       Margin="0,10,0,0" FontSize="13" FontWeight="Bold"
+                                       Foreground="{DynamicResource StatusSafeBrush}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="AMD GPUs" Margin="0,10,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}" FontSize="13"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AmdCount}"
+                                       Margin="0,10,0,0" FontSize="13" FontWeight="Bold"
+                                       Foreground="{DynamicResource StatusWarningBrush}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Backend Readiness -->
+                <Border Classes="card">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="Backend Readiness" Classes="sectionTitle"/>
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="Hardware Scanner" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="WMI — Windows Management Instrumentation"
+                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#1A4CAF50" BorderBrush="{DynamicResource StatusSafeBrush}"
+                                    BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
+                                <TextBlock Text="Available" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource StatusSafeBrush}"/>
+                            </Border>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="NVFlash" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="NVIDIA firmware flash utility"
+                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#1A4CAF50" BorderBrush="{DynamicResource StatusSafeBrush}"
+                                    BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding NvFlashStatus}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource StatusSafeBrush}"/>
+                            </Border>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="AMDVBFlash" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="AMD firmware flash utility"
+                                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#1AFFC107" BorderBrush="{DynamicResource StatusWarningBrush}"
+                                    BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding AmdFlashStatus}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource StatusWarningBrush}"/>
+                            </Border>
+                        </Grid>
+
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Quick Actions -->
+            <StackPanel Spacing="14">
+                <TextBlock Text="Quick Actions" Classes="sectionTitle"/>
+
+                <Grid x:Name="QuickActionsHost">
+                    <UniformGrid Columns="{Binding #QuickActionsHost.Bounds.Width, Converter={StaticResource ColumnsConverter}, ConverterParameter='200,4'}">
+                        <Button Classes="accent" Command="{Binding ScanPcCommand}"
+                                Margin="4" Height="72" CornerRadius="8">
+                            <StackPanel Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="22" TextAlignment="Center" Foreground="{DynamicResource IconAccentBrush}"/>
+                                <TextBlock Text="Scan PC" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding GoToServicesCommand}"
+                                Margin="4" Height="72" CornerRadius="8" Background="{DynamicResource SurfaceElevatedBrush}">
+                            <StackPanel Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="&#xE943;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="22" TextAlignment="Center" Foreground="{DynamicResource IconDefaultBrush}"/>
+                                <TextBlock Text="Services" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding GoToAnalyzeCommand}"
+                                Margin="4" Height="72" CornerRadius="8" Background="{DynamicResource SurfaceElevatedBrush}">
+                            <StackPanel Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="22" TextAlignment="Center" Foreground="{DynamicResource IconDefaultBrush}"/>
+                                <TextBlock Text="Analyze ROM" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Button Command="{Binding GoToLogsCommand}"
+                                Margin="4" Height="72" CornerRadius="8" Background="{DynamicResource SurfaceElevatedBrush}">
+                            <StackPanel Spacing="4" HorizontalAlignment="Center">
+                                <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="22" TextAlignment="Center" Foreground="{DynamicResource IconDefaultBrush}"/>
+                                <TextBlock Text="View Logs" FontSize="12" FontWeight="SemiBold" TextAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                </Grid>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

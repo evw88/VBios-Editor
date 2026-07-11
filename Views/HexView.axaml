@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="colats.Views.HexView"
+             x:DataType="vm:HexViewModel">
+
+    <StackPanel Spacing="20" Margin="28,24,28,24">
+        <StackPanel Spacing="4">
+            <TextBlock Text="Hex Viewer" Classes="pageTitle"/>
+            <TextBlock Text="Raw byte-level inspection of vBIOS images." Classes="pageSubtitle"/>
+        </StackPanel>
+
+        <Border Classes="card">
+            <StackPanel Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}"
+                           FontSize="48" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="Hex Viewer" FontSize="20" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="This feature is under construction. Use the ROM Inspector for hex previews."
+                           Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+
+</UserControl>

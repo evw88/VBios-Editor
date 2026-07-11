@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             xmlns:models="using:colats.Models"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="800"
+             x:Class="colats.Views.LogsView"
+             x:DataType="vm:LogsViewModel">
+
+    <Grid RowDefinitions="Auto,*" Margin="28,24,28,24">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+            <StackPanel Grid.Column="0" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFontFamily}"
+                               FontSize="28" Foreground="{DynamicResource SystemAccentColor}" VerticalAlignment="Center"/>
+                    <TextBlock Text="Operation Logs" Classes="pageTitle" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="Full event trail — backend commands, flash operations, hardware scans." Classes="pageSubtitle" Margin="36,0,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Log table -->
+        <Border Grid.Row="1" Classes="card" Padding="0" CornerRadius="10">
+            <DataGrid ItemsSource="{Binding Logs}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      GridLinesVisibility="Horizontal"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      RowBackground="Transparent"
+                      HeadersVisibility="Column">
+
+                <DataGrid.Styles>
+                    <Style Selector="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#1E1E26"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                        <Setter Property="FontSize" Value="11"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                        <Setter Property="Padding" Value="12,10"/>
+                    </Style>
+                </DataGrid.Styles>
+
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="TIME"
+                                        Binding="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss.fff}'}"
+                                        FontFamily="Consolas, Courier New, monospace"
+                                        FontSize="12"
+                                        Width="110"/>
+
+                    <DataGridTemplateColumn Header="LEVEL" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate x:DataType="models:DetectionLogEntry">
+                                <Border CornerRadius="3" Padding="6,2" Margin="8,4"
+                                        Background="#334CAF50" BorderBrush="#4CAF50" BorderThickness="1">
+                                    <TextBlock Text="{Binding Status}"
+                                               FontSize="11" FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource StatusSafeBrush}"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="MODULE"
+                                        Binding="{Binding Step}"
+                                        FontSize="12"
+                                        Width="150"/>
+
+                    <DataGridTextColumn Header="MESSAGE"
+                                        Binding="{Binding Message}"
+                                        FontFamily="Consolas, Courier New, monospace"
+                                        FontSize="12"
+                                        Width="*"/>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+    </Grid>
+</UserControl>

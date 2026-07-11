@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="900"
+             x:Class="colats.Views.VbiosEditorView"
+             x:DataType="vm:VbiosEditorViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="16" Margin="28,24,28,24" MaxWidth="1400">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="vBIOS Editor" Classes="pageTitle"/>
+                <TextBlock Text="NVIDIA / AMD vBIOS editor — detect architecture, parse parameters, edit &amp; save"
+                           Classes="pageSubtitle"/>
+            </StackPanel>
+
+            <Border Classes="card" Padding="14">
+                <WrapPanel Orientation="Horizontal">
+                    <Button Classes="accent" Command="{Binding OpenRomCommand}" IsEnabled="{Binding !IsLoading}" Margin="0,0,8,6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE8B6;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                            <TextBlock Text="Open ROM"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="toolbar" Command="{Binding EditCommand}" IsEnabled="{Binding EditEnabled}" Margin="0,0,8,6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                            <TextBlock Text="{Binding IsEditMode, Converter={x:Static StringConverters.IsNotNullOrEmpty}, FallbackValue='Edit'}"/>
+                            <TextBlock Text="Edit"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="toolbar" Command="{Binding SaveCommand}" IsEnabled="{Binding CanSave}" Margin="0,0,8,6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                            <TextBlock Text="Save"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="toolbar" Command="{Binding ValidateCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,8,6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                            <TextBlock Text="Validate"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="toolbar" Command="{Binding ExportReportCommand}" IsEnabled="{Binding HasDocument}" Margin="0,0,8,6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE7B9;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                            <TextBlock Text="Export Report"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="toolbar" Command="{Binding UpdateDeviceDatabaseCommand}" Margin="0,0,0,6">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE777;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                            <TextBlock Text="Update DB"/>
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </Border>
+
+            <Border IsVisible="{Binding IsLoading}" Classes="loadingBanner">
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE895;" FontFamily="{StaticResource IconFontFamily}"
+                               Foreground="{DynamicResource SystemAccentColor}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="Loading ROM..." Foreground="{DynamicResource SystemAccentColor}" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <Border IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Classes="errorBanner">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFontFamily}"
+                               Foreground="{DynamicResource StatusErrorBrush}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource StatusErrorBrush}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="14" IsVisible="{Binding HasDocument}">
+
+                <Border Classes="cardElevated" Padding="14" BorderBrush="{DynamicResource SystemAccentColor}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}"
+                                   FontSize="16" Foreground="{DynamicResource SystemAccentColor}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding BadgeText}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SystemAccentColor}" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                    <Border Grid.Column="0" Grid.Row="0" Classes="card" Margin="0,0,7,0">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="GPU Information" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SystemAccentColor}"/>
+                            <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+                            <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,4">
+                                <TextBlock Text="Vendor:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Column="1" Text="{Binding VendorDisplay}" FontWeight="SemiBold" Margin="0,2"/>
+                                <TextBlock Grid.Row="1" Text="Architecture:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ArchitectureDisplay}" FontWeight="SemiBold" Margin="0,2"/>
+                                <TextBlock Grid.Row="2" Text="Chip:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ChipDisplay}" FontFamily="Consolas, Courier New, monospace" Margin="0,2"/>
+                                <TextBlock Grid.Row="3" Text="Model:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding GpuModelDisplay}" Margin="0,2" TextWrapping="Wrap"/>
+                                <TextBlock Grid.Row="4" Text="Mode:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ModeLabel}" Margin="0,2"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Grid.Row="0" Classes="card">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="File Metadata" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SystemAccentColor}"/>
+                            <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+                            <Grid ColumnDefinitions="120,*" RowDefinitions="Auto,Auto,Auto" Margin="0,0,0,4">
+                                <TextBlock Text="File:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Column="1" Text="{Binding FilePath}" TextWrapping="Wrap" Margin="0,2"/>
+                                <TextBlock Grid.Row="1" Text="Size:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding FileSizeDisplay}" Margin="0,2"/>
+                                <TextBlock Grid.Row="2" Text="SHA-256:" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Sha256}" FontFamily="Consolas, Courier New, monospace"
+                                           FontSize="11" Foreground="{DynamicResource StatusSafeBrush}" TextWrapping="Wrap" Margin="0,2"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto">
+                    <Border Grid.Column="0" Classes="card" Margin="0,0,7,0">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Capability" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SystemAccentColor}"/>
+                            <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+                            <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Margin="0,0,0,4">
+                                <TextBlock Text="Readable" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Column="1" Text="{Binding ReadableDisplay}" FontFamily="Consolas, Courier New, monospace" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="1" Text="Parsable" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ParsableDisplay}" FontFamily="Consolas, Courier New, monospace" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="2" Text="Checksum" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ChecksumDisplay}" FontFamily="Consolas, Courier New, monospace" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="3" Text="Protection" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ProtectionDisplay}" FontFamily="Consolas, Courier New, monospace" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="4" Text="Exportable" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Margin="0,1"/>
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ExportableDisplay}" FontFamily="Consolas, Courier New, monospace" FontSize="12" TextWrapping="Wrap" Margin="0,1"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Device Database" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SystemAccentColor}"/>
+                            <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+                            <TextBlock Text="{Binding DeviceDbStatus}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Parsed Parameters" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SystemAccentColor}"/>
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+                        <DataGrid ItemsSource="{Binding ParsedParameters}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" GridLinesVisibility="Horizontal" BorderThickness="0"
+                                  RowHeight="26" ColumnHeaderHeight="28"
+                                  Background="Transparent" Foreground="{DynamicResource TextPrimaryBrush}"
+                                  FontFamily="Consolas, Courier New, monospace" FontSize="12">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="90"/>
+                                <DataGridTextColumn Header="Parameter" Binding="{Binding Name}" Width="180"/>
+                                <DataGridTextColumn Header="Offset" Binding="{Binding Offset, StringFormat={}{0:X}}" Width="70"/>
+                                <DataGridTextColumn Header="Size" Binding="{Binding Size}" Width="50"/>
+                                <DataGridTextColumn Header="Value" Binding="{Binding DisplayValue}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding IsEditMode}">
+                    <StackPanel Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Edit Mode" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource StatusWarningBrush}"/>
+                            <TextBlock Text="— Modify hex bytes below. Changes are written on Save." FontSize="12"
+                                       Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+                        <Border Background="#1E1E1E" CornerRadius="4" Padding="8">
+                            <TextBox Background="Transparent" Foreground="#D4D4D4"
+                                     FontFamily="Consolas, Courier New, monospace" FontSize="11"
+                                     IsReadOnly="False" Text="{Binding PreviewText}"
+                                     AcceptsReturn="True" TextWrapping="NoWrap"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     MaxHeight="400" BorderThickness="0"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding !IsEditMode}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Hex Preview" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SystemAccentColor}"/>
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+                        <Border Background="#1E1E1E" CornerRadius="4" Padding="8">
+                            <TextBox Background="Transparent" Foreground="#D4D4D4"
+                                     FontFamily="Consolas, Courier New, monospace" FontSize="11"
+                                     IsReadOnly="True" Text="{Binding PreviewText}"
+                                     AcceptsReturn="True" TextWrapping="NoWrap"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     MaxHeight="300" BorderThickness="0"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

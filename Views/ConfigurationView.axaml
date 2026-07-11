@@ -1,0 +1,281 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="1200"
+             x:Class="colats.Views.ConfigurationView"
+             x:DataType="vm:ConfigurationViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="28,24,28,24">
+
+        <!-- Summary Panel -->
+        <Border Grid.Row="0" Classes="card" Padding="20" Margin="0,0,0,20">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="10">
+                    <TextBlock Text="PC Configuration" Classes="pageTitle" FontSize="28"/>
+                    <TextBlock Text="{Binding Snapshot.System.ComputerName}" FontSize="16"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+
+                    <WrapPanel Margin="0,10,0,0">
+                        <Border Classes="cardElevated" Padding="6,3" Margin="0,0,10,10">
+                            <TextBlock Text="{Binding Snapshot.System.OsName}"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                        </Border>
+                        <Border Classes="cardElevated" Padding="6,3" Margin="0,0,10,10">
+                            <TextBlock Text="{Binding Snapshot.Motherboard.ProductName}"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                        </Border>
+                        <Border Classes="cardElevated" Padding="6,3" Margin="0,0,10,10">
+                            <TextBlock Text="{Binding Snapshot.Cpu.Model}"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"/>
+                        </Border>
+                    </WrapPanel>
+
+                    <WrapPanel>
+                        <Border IsVisible="{Binding HasNvidia}" Background="#334CAF50"
+                                BorderBrush="{DynamicResource StatusSafeBrush}" BorderThickness="1"
+                                CornerRadius="4" Padding="6,3" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFontFamily}" FontSize="12"
+                                           Foreground="{DynamicResource StatusSafeBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="NVIDIA" Foreground="{DynamicResource StatusSafeBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border IsVisible="{Binding HasAmd}" Background="#33F44336"
+                                BorderBrush="{DynamicResource StatusErrorBrush}" BorderThickness="1"
+                                CornerRadius="4" Padding="6,3" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <TextBlock Text="AMD" Foreground="{DynamicResource StatusErrorBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border IsVisible="{Binding HasIntegratedGpu}" Background="#33607D8B"
+                                BorderBrush="{DynamicResource StatusLockedBrush}" BorderThickness="1"
+                                CornerRadius="4" Padding="6,3" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}" FontSize="12"
+                                           Foreground="{DynamicResource StatusLockedBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="iGPU" Foreground="{DynamicResource StatusLockedBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#33FFC107" BorderBrush="{DynamicResource StatusWarningBrush}"
+                                BorderThickness="1" CornerRadius="4" Padding="6,3" Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFontFamily}" FontSize="12"
+                                           Foreground="{DynamicResource StatusWarningBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Admin" Foreground="{DynamicResource StatusWarningBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                    <Button Classes="accent" Command="{Binding RefreshCommand}"
+                            IsEnabled="{Binding !IsScanning}" Width="140" HorizontalContentAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Scan System" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Width="140" HorizontalContentAlignment="Center"
+                            Command="{Binding CopySummaryCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Copy Summary" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Width="140" HorizontalContentAlignment="Center"
+                            Command="{Binding ExportJsonCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE7B9;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="Export JSON" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Width="140" HorizontalContentAlignment="Center"
+                            Command="{Binding ViewRawInfoCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFontFamily}" FontSize="14" VerticalAlignment="Center"/>
+                            <TextBlock Text="View Raw Info" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Hardware Categories -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="15" Margin="0,0,15,0">
+
+                <!-- System & BIOS -->
+                <Expander Header="System &amp; BIOS" IsExpanded="True"
+                          Background="{DynamicResource SurfaceElevatedBrush}">
+                    <WrapPanel Margin="10">
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,20,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="OS Version:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Snapshot.System.OsVersion}" />
+                        </Grid>
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,0,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="BIOS Vendor:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Snapshot.Bios.Vendor}" />
+                        </Grid>
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,20,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="OS Build:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Snapshot.System.OsBuild}" />
+                        </Grid>
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,0,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="BIOS Version:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Snapshot.Bios.Version}" />
+                        </Grid>
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,20,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="OS Arch:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Snapshot.System.OsArchitecture}" />
+                        </Grid>
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,0,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="Release Date:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Snapshot.Bios.ReleaseDate}" />
+                        </Grid>
+                    </WrapPanel>
+                </Expander>
+
+                <!-- CPU & Memory -->
+                <Expander Header="CPU &amp; Memory" IsExpanded="True"
+                          Background="{DynamicResource SurfaceElevatedBrush}">
+                    <WrapPanel Margin="10">
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,20,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="CPU Model:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Snapshot.Cpu.Model}" />
+                        </Grid>
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,0,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="Cores / Threads:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="{}{0} / {1}">
+                                        <Binding Path="Snapshot.Cpu.CoreCount" />
+                                        <Binding Path="Snapshot.Cpu.ThreadCount" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                        </Grid>
+                        <Grid MinWidth="300" MaxWidth="450" Margin="0,0,0,10" ColumnDefinitions="120,*">
+                            <TextBlock Text="Memory Modules:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <StackPanel Grid.Column="1">
+                                <ItemsControl ItemsSource="{Binding Snapshot.MemoryModules}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding BankLabel}"
+                                                       FontFamily="Consolas" FontSize="12" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+                    </WrapPanel>
+                </Expander>
+
+                <!-- GPUs -->
+                <Expander Header="Graphics Processing Units" IsExpanded="True"
+                          Background="{DynamicResource SurfaceElevatedBrush}">
+                    <ItemsControl ItemsSource="{Binding Snapshot.Gpus}" Margin="10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Classes="card" Padding="15" Margin="0,0,0,10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0" Spacing="5">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                                                        CornerRadius="2" Padding="4,2">
+                                                    <TextBlock Text="{Binding Vendor}"
+                                                               FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                                                               FontWeight="Bold" />
+                                                </Border>
+                                                <TextBlock Text="{Binding ModelName}" FontWeight="SemiBold" />
+                                                <Border IsVisible="{Binding IsDiscrete}"
+                                                        Background="#334CAF50" BorderThickness="1"
+                                                        BorderBrush="{DynamicResource StatusSafeBrush}"
+                                                        CornerRadius="2" Padding="4,2">
+                                                    <TextBlock Text="Discrete" FontSize="10"
+                                                               Foreground="{DynamicResource StatusSafeBrush}" FontWeight="Bold" />
+                                                </Border>
+                                            </StackPanel>
+                                            <Grid ColumnDefinitions="120,*">
+                                                <TextBlock Grid.Column="0" Text="Device ID:"
+                                                           Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                                                <TextBlock Grid.Column="1" Text="{Binding DeviceId}"
+                                                           FontFamily="Consolas" FontSize="12"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            </Grid>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <Button IsVisible="{Binding IsFlashCapable}" Classes="toolbar">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock Text="&#xE943;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                                    <TextBlock Text="Open Services"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Expander>
+
+                <!-- Storage -->
+                <Expander Header="Storage" IsExpanded="False"
+                          Background="{DynamicResource SurfaceElevatedBrush}">
+                    <ItemsControl ItemsSource="{Binding Snapshot.StorageDevices}" Margin="10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Model}" FontFamily="Consolas" FontSize="12"
+                                           Margin="0,0,0,5" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Expander>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Log Panel -->
+        <Border Grid.Row="2" Classes="card" Height="150" Margin="0,20,0,0" Padding="0">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Background="{DynamicResource SurfaceElevatedBrush}"
+                        BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        Padding="10,5">
+                    <StackPanel Orientation="Horizontal" Spacing="20">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFontFamily}"
+                                       FontSize="14" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Detection Log" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Snapshot.ScanDuration, StringFormat='Scan Duration: {0:mm\\:ss\\.fff}'}"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                </Border>
+                <ScrollViewer Grid.Row="1">
+                    <ItemsControl ItemsSource="{Binding DetectionLogs}" Margin="10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="100,100,100,*">
+                                    <TextBlock Grid.Column="0" Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss.fff}'}"
+                                               FontFamily="Consolas" FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Status}"
+                                               FontFamily="Consolas" FontSize="11" />
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Duration.TotalMilliseconds, StringFormat='{}{0:0} ms'}"
+                                               FontFamily="Consolas" FontSize="11"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Message}"
+                                               FontFamily="Consolas" FontSize="11" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+
+</UserControl>

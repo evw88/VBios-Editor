@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="800"
+             x:Class="colats.Views.AnalyzeView"
+             x:DataType="vm:AnalyzeViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="20" Margin="28,24,28,24" MaxWidth="1400">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Analyze ROM" Classes="pageTitle"/>
+                <TextBlock Text="Inspect and validate the metadata of an NVIDIA or AMD vBIOS image."
+                           Classes="pageSubtitle"/>
+            </StackPanel>
+
+            <!-- File Selector -->
+            <Border Classes="card" Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Grid.Column="0" Text="ROM File:" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,15,0" />
+                    <TextBox Grid.Column="1" Text="{Binding SelectedFilePath}" IsReadOnly="True"
+                             PlaceholderText="No file selected..." />
+                    <Button Grid.Column="2" Margin="10,0,0,0" Classes="accent"
+                            Command="{Binding BrowseFileCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="&#xE8B6;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                            <TextBlock Text="Browse..."/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Loading State -->
+            <Border IsVisible="{Binding IsAnalyzing}" Classes="loadingBanner">
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE895;" FontFamily="{StaticResource IconFontFamily}"
+                               Foreground="{DynamicResource SystemAccentColor}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="Analyzing ROM..." Foreground="{DynamicResource SystemAccentColor}"
+                               FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Error Banner -->
+            <Border IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     Classes="errorBanner">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFontFamily}"
+                               Foreground="{DynamicResource StatusErrorBrush}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource StatusErrorBrush}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Results Panel -->
+            <Border IsVisible="{Binding HasResults}" Classes="card">
+                <StackPanel Spacing="16">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Analysis Results" Classes="sectionTitle"/>
+                        <Button Grid.Column="1" Classes="accent" Command="{Binding ExportReportCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="&#xE7B9;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                <TextBlock Text="Export Report"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+                    <!-- Responsive fields -->
+                    <WrapPanel>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Vendor:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.Vendor}" FontWeight="Bold" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Architecture:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.ArchitectureFamily}" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Version:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.Version}" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="File Size:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.FileSizeBytes, StringFormat='{}{0:N0} bytes'}" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Product Name:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.ProductName}" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Device Name(s):" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.DeviceNames}" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Vendor ID:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.VendorId}" FontFamily="Consolas" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Device ID:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.DeviceId}" FontFamily="Consolas" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Board ID:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.BoardId}" FontFamily="Consolas" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Subsystem ID:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.SubsystemId}" FontFamily="Consolas" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Build GUID:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.BuildGuid}" FontFamily="Consolas" FontSize="11" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Build Number:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.BuildNumber}" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Hierarchy ID:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.HierarchyId}" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Build Date:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.BuildDate}" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Mod Date:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.ModificationDate}" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Checksum:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.Checksum}" FontFamily="Consolas"
+                                       Foreground="{DynamicResource StatusSafeBrush}" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="UEFI Support:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.HasUefi}" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="UEFI Version:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.UefiVersion}" />
+                        </Grid>
+
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,24,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="Signature Status:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.SignatureStatus}"
+                                       Foreground="{DynamicResource StatusWarningBrush}" FontWeight="SemiBold" />
+                        </Grid>
+                        <Grid MinWidth="280" MaxWidth="500" Margin="0,0,0,10" ColumnDefinitions="130,*">
+                            <TextBlock Text="UEFI Signers:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Result.UefiSigners}" />
+                        </Grid>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

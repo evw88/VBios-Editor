@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:colats.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="800"
+             x:Class="colats.Views.CompareView"
+             x:DataType="vm:CompareViewModel">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="20" Margin="28,24,28,24" MaxWidth="1400">
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Compare ROMs" Classes="pageTitle"/>
+                <TextBlock Text="Compare the original backup alongside a modified ROM before flashing."
+                           Classes="pageSubtitle"/>
+            </StackPanel>
+
+            <Grid x:Name="CompareHost">
+                <UniformGrid Columns="{Binding #CompareHost.Bounds.Width, Converter={StaticResource ColumnsConverter}, ConverterParameter='500,2'}">
+                    <!-- Original ROM Selector -->
+                    <Border Classes="card" Margin="4">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="16" Foreground="{DynamicResource StatusSafeBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Original ROM (Backup)" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Grid.Column="0" Text="{Binding OriginalFilePath}" IsReadOnly="True"
+                                         PlaceholderText="No file selected..." />
+                                <Button Grid.Column="1" Margin="10,0,0,0" Classes="accent"
+                                        Command="{Binding BrowseOriginalCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="&#xE8B6;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                        <TextBlock Text="Browse..."/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Modified ROM Selector -->
+                    <Border Classes="card" Margin="4">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="&#xE943;" FontFamily="{StaticResource IconFontFamily}"
+                                           FontSize="16" Foreground="{DynamicResource StatusWarningBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Modified ROM (Target)" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBox Grid.Column="0" Text="{Binding ModifiedFilePath}" IsReadOnly="True"
+                                         PlaceholderText="No file selected..." />
+                                <Button Grid.Column="1" Margin="10,0,0,0" Classes="accent"
+                                        Command="{Binding BrowseModifiedCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="&#xE8B6;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                        <TextBlock Text="Browse..."/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </Grid>
+
+            <!-- Error Banner -->
+            <Border IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     Classes="errorBanner">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="&#xE783;" FontFamily="{StaticResource IconFontFamily}"
+                               Foreground="{DynamicResource StatusErrorBrush}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource StatusErrorBrush}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Loading State -->
+            <Border IsVisible="{Binding IsComparing}" Classes="loadingBanner">
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="&#xE895;" FontFamily="{StaticResource IconFontFamily}"
+                               Foreground="{DynamicResource SystemAccentColor}" FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="Comparing ROMs..." Foreground="{DynamicResource SystemAccentColor}"
+                               FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Comparison Grid -->
+            <Border IsVisible="{Binding HasResults}" Classes="card">
+                <StackPanel Spacing="16">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Metadata Comparison" Classes="sectionTitle"/>
+                        <Button Grid.Column="1" Classes="accent" Command="{Binding ExportCompareReportCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="&#xE7B9;" FontFamily="{StaticResource IconFontFamily}" FontSize="14"/>
+                                <TextBlock Text="Export Report"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource BorderSubtleBrush}"/>
+
+                    <WrapPanel>
+                        <!-- Headers: Original / Modified appear as 3-column grid per pair -->
+                        <Grid MinWidth="380" MaxWidth="600" Margin="0,0,24,10" ColumnDefinitions="130,*,*">
+                            <TextBlock Grid.Column="1" Text="Original" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="2" Text="Modified" FontWeight="Bold"
+                                       Foreground="{DynamicResource TextMutedBrush}" />
+                        </Grid>
+                        <Grid MinWidth="380" MaxWidth="600" Margin="0,0,0,10" ColumnDefinitions="130,*,*">
+                            <TextBlock Text="Vendor:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding OriginalResult.Vendor}" />
+                            <TextBlock Grid.Column="2" Text="{Binding ModifiedResult.Vendor}" />
+                        </Grid>
+                        <Grid MinWidth="380" MaxWidth="600" Margin="0,0,24,10" ColumnDefinitions="130,*,*">
+                            <TextBlock Text="Version:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding OriginalResult.Version}" />
+                            <TextBlock Grid.Column="2" Text="{Binding ModifiedResult.Version}" />
+                        </Grid>
+                        <Grid MinWidth="380" MaxWidth="600" Margin="0,0,0,10" ColumnDefinitions="130,*,*">
+                            <TextBlock Text="File Size:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding OriginalResult.FileSizeBytes}" />
+                            <TextBlock Grid.Column="2" Text="{Binding ModifiedResult.FileSizeBytes}" />
+                        </Grid>
+                        <Grid MinWidth="380" MaxWidth="600" Margin="0,0,24,10" ColumnDefinitions="130,*,*">
+                            <TextBlock Text="Checksum:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding OriginalResult.Checksum}" FontFamily="Consolas" />
+                            <TextBlock Grid.Column="2" Text="{Binding ModifiedResult.Checksum}" FontFamily="Consolas"
+                                       Foreground="{DynamicResource StatusErrorBrush}" FontWeight="Bold" />
+                        </Grid>
+                        <Grid MinWidth="380" MaxWidth="600" Margin="0,0,0,10" ColumnDefinitions="130,*,*">
+                            <TextBlock Text="Board ID:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding OriginalResult.BoardId}" FontFamily="Consolas" />
+                            <TextBlock Grid.Column="2" Text="{Binding ModifiedResult.BoardId}" FontFamily="Consolas" />
+                        </Grid>
+                        <Grid MinWidth="380" MaxWidth="600" Margin="0,0,24,10" ColumnDefinitions="130,*,*">
+                            <TextBlock Text="Signature:" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Grid.Column="1" Text="{Binding OriginalResult.SignatureStatus}" />
+                            <TextBlock Grid.Column="2" Text="{Binding ModifiedResult.SignatureStatus}"
+                                       Foreground="{DynamicResource StatusErrorBrush}" FontWeight="Bold" />
+                        </Grid>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

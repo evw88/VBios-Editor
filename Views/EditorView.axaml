@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:colats.ViewModels"
+             xmlns:svc="using:colats.Services"
+             x:Class="colats.Views.EditorView"
+             x:DataType="vm:EditorViewModel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12">
+    <!-- Toolbar -->
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
+      <Button Command="{Binding OpenRomCommand}" Classes="accent">Open ROM</Button>
+      <Button Command="{Binding SaveCommand}" IsEnabled="{Binding HasDocument}" Classes="success">Save As</Button>
+      <Button Command="{Binding ResetToDefaultsCommand}" IsEnabled="{Binding HasDocument}">Reset Defaults</Button>
+    </StackPanel>
+
+    <!-- Status / Error -->
+    <TextBlock Grid.Row="1" Text="{Binding StatusText}" Foreground="{StaticResource SuccessForeground}" IsVisible="{Binding HasDocument}" />
+    <TextBlock Grid.Row="1" Text="{Binding ErrorMessage}" Foreground="{StaticResource ErrorForeground}" IsVisible="{Binding !HasDocument}" />
+
+    <!-- Loading -->
+    <ProgressBar Grid.Row="2" IsIndeterminate="True" IsVisible="{Binding IsLoading}" Height="4" />
+
+    <!-- Main content -->
+    <Grid Grid.Row="2" IsVisible="{Binding HasDocument}" RowDefinitions="Auto,*">
+        <!-- GPU info bar -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceLow}" Padding="8" Margin="0,0,0,8" CornerRadius="4">
+            <Grid ColumnDefinitions="Auto,16,Auto,16,Auto,16,Auto,*">
+                <TextBlock Text="{Binding GpuTitle}" FontWeight="Bold" />
+                <TextBlock Grid.Column="2" Text="{Binding GpuArch}" Foreground="{StaticResource TextSecondary}" />
+                <TextBlock Grid.Column="4" Text="{Binding RomVersion}" Foreground="{StaticResource TextSecondary}" />
+                <TextBlock Grid.Column="6" Text="{Binding GpuModel}" Foreground="{StaticResource TextSecondary}" />
+            </Grid>
+        </Border>
+
+        <!-- Tab control -->
+        <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTab}">
+            <!-- Power Limits -->
+            <TabItem Header="Power Limits">
+                <DataGrid ItemsSource="{Binding PowerLimits}" AutoGenerateColumns="False" IsReadOnly="False"
+                          RowHeight="32" Margin="0,4,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Label" Binding="{Binding Label}" IsReadOnly="True" Width="120" />
+                        <DataGridTextColumn Header="Watts" Binding="{Binding Watts}" Width="100" />
+                        <DataGridTextColumn Header="Min" Binding="{Binding Minimum}" IsReadOnly="True" Width="80" />
+                        <DataGridTextColumn Header="Max" Binding="{Binding Maximum}" IsReadOnly="True" Width="80" />
+                        <DataGridTextColumn Header="Default" Binding="{Binding Default}" IsReadOnly="True" Width="80" />
+                        <DataGridTextColumn Header="Offset" Binding="{Binding Offset}" IsReadOnly="True" Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- P-States -->
+            <TabItem Header="P-States / Clocks">
+                <DataGrid ItemsSource="{Binding PStates}" AutoGenerateColumns="False" IsReadOnly="False"
+                          RowHeight="32" Margin="0,4,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="State" Binding="{Binding Label}" IsReadOnly="True" Width="60" />
+                        <DataGridTextColumn Header="Core Clock (MHz)" Binding="{Binding CoreClockMHz}" Width="140" />
+                        <DataGridTextColumn Header="Mem Clock (MHz)" Binding="{Binding MemClockMHz}" Width="140" />
+                        <DataGridTextColumn Header="Voltage (mV)" Binding="{Binding VoltageMv}" Width="120" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Voltages -->
+            <TabItem Header="Voltages">
+                <DataGrid ItemsSource="{Binding Voltages}" AutoGenerateColumns="False" IsReadOnly="False"
+                          RowHeight="32" Margin="0,4,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Label" Binding="{Binding Label}" IsReadOnly="True" Width="80" />
+                        <DataGridTextColumn Header="Voltage (mV)" Binding="{Binding MvValue}" Width="140" />
+                        <DataGridTextColumn Header="Default" Binding="{Binding Default}" IsReadOnly="True" Width="100" />
+                        <DataGridTextColumn Header="Offset" Binding="{Binding Offset}" IsReadOnly="True" Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Thermals -->
+            <TabItem Header="Thermals">
+                <DataGrid ItemsSource="{Binding Thermals}" AutoGenerateColumns="False" IsReadOnly="False"
+                          RowHeight="32" Margin="0,4,0,0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Label" Binding="{Binding Label}" IsReadOnly="True" Width="160" />
+                        <DataGridTextColumn Header="Temp (°C)" Binding="{Binding TempCelsius}" Width="120" />
+                        <DataGridTextColumn Header="Default" Binding="{Binding Default}" IsReadOnly="True" Width="100" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <!-- Hex Editor -->
+            <TabItem Header="Hex Editor">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <TextBox Text="{Binding HexEditorText, Mode=TwoWay}" FontFamily="Consolas, Courier New, monospace"
+                             FontSize="12" LineHeight="16" AcceptsReturn="True" AcceptsTab="False"
+                             TextWrapping="NoWrap" VerticalAlignment="Stretch" />
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Grid>
+</UserControl>
